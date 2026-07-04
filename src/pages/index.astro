@@ -1,0 +1,445 @@
+---
+import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+---
+
+<Layout
+	title="DateSpan — Days, Weeks, Months & Business Days Between Two Dates"
+	description="Free date calculator. Instantly get the total days, weeks, months, and business days between two dates, or add/subtract days from a date — no signup, 100% client-side."
+	canonicalPath="/"
+>
+	<section class="text-center">
+		<h1 class="text-4xl font-semibold tracking-tight text-[#2B2013] sm:text-5xl">
+			How much time
+			<span class="block text-[#C9982E]">is between two dates?</span>
+		</h1>
+		<p class="mx-auto mt-5 max-w-2xl text-lg text-[#5C4F3D]">
+			Pick a start and end date to get the exact number of days, weeks,
+			months, and business days between them &mdash; calculated
+			instantly, right in your browser.
+		</p>
+	</section>
+
+	<section class="mx-auto mt-10 max-w-2xl text-sm leading-relaxed text-[#5C4F3D]">
+		<p>
+			Pick a <strong class="text-[#2B2013]">start</strong> and
+			<strong class="text-[#2B2013]">end</strong> date to get the total
+			number of days, weeks, approximate months, and business days
+			(weekdays only) between them. Or switch to
+			<strong class="text-[#2B2013]">Add / Subtract Days</strong> mode to
+			find the date that lands a given number of days before or after a
+			chosen date. Everything is computed instantly with plain
+			JavaScript &mdash; nothing is ever sent anywhere.
+		</p>
+	</section>
+
+	<!-- Mode toggle -->
+	<section class="mx-auto mt-10 max-w-2xl">
+		<div
+			class="grid grid-cols-2 gap-1 rounded-xl border border-[#E8DFC8] bg-white p-1 shadow-sm"
+		>
+			<button
+				id="mode-between-btn"
+				type="button"
+				class="rounded-lg px-4 py-2 text-sm font-semibold transition"
+			>
+				Between two dates
+			</button>
+			<button
+				id="mode-offset-btn"
+				type="button"
+				class="rounded-lg px-4 py-2 text-sm font-semibold transition"
+			>
+				Add / subtract days
+			</button>
+		</div>
+	</section>
+
+	<!-- Between-dates mode -->
+	<section id="between-panel" class="mx-auto mt-6 max-w-2xl">
+		<div
+			class="grid grid-cols-1 gap-4 rounded-2xl border border-[#E8DFC8] bg-white p-6 shadow-sm sm:grid-cols-2"
+		>
+			<div>
+				<label for="start-date" class="block text-sm font-medium text-[#2B2013]">
+					Start date
+				</label>
+				<input
+					id="start-date"
+					type="date"
+					class="mt-2 w-full rounded-lg border border-[#E8DFC8] bg-white px-3 py-2 text-sm text-[#2B2013] focus:border-[#C9982E] focus:outline-none focus:ring-1 focus:ring-[#C9982E]"
+				/>
+			</div>
+			<div>
+				<label for="end-date" class="block text-sm font-medium text-[#2B2013]">
+					End date
+				</label>
+				<input
+					id="end-date"
+					type="date"
+					class="mt-2 w-full rounded-lg border border-[#E8DFC8] bg-white px-3 py-2 text-sm text-[#2B2013] focus:border-[#C9982E] focus:outline-none focus:ring-1 focus:ring-[#C9982E]"
+				/>
+			</div>
+		</div>
+
+		<div id="between-error" class="mt-3 hidden text-sm font-medium text-red-600"></div>
+
+		<!-- Results -->
+		<div id="between-results" class="mt-8 hidden">
+			<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+				<div class="rounded-2xl border border-[#E8DFC8] bg-white p-5 text-center shadow-sm">
+					<p id="stat-days" class="text-3xl font-semibold tracking-tight text-[#2B2013]">
+						0
+					</p>
+					<p class="mt-1 text-xs font-medium tracking-wide text-[#5C4F3D] uppercase">
+						Total days
+					</p>
+				</div>
+				<div class="rounded-2xl border border-[#E8DFC8] bg-white p-5 text-center shadow-sm">
+					<p id="stat-weeks" class="text-3xl font-semibold tracking-tight text-[#2B2013]">
+						0
+					</p>
+					<p class="mt-1 text-xs font-medium tracking-wide text-[#5C4F3D] uppercase">
+						Weeks
+					</p>
+				</div>
+				<div class="rounded-2xl border border-[#E8DFC8] bg-white p-5 text-center shadow-sm">
+					<p id="stat-months" class="text-3xl font-semibold tracking-tight text-[#2B2013]">
+						0
+					</p>
+					<p class="mt-1 text-xs font-medium tracking-wide text-[#5C4F3D] uppercase">
+						Months (approx.)
+					</p>
+				</div>
+				<div class="rounded-2xl border border-[#E8DFC8] bg-white p-5 text-center shadow-sm">
+					<p
+						id="stat-business-days"
+						class="text-3xl font-semibold tracking-tight text-[#2B2013]"
+					>
+						0
+					</p>
+					<p class="mt-1 text-xs font-medium tracking-wide text-[#5C4F3D] uppercase">
+						Business days
+					</p>
+				</div>
+			</div>
+
+			<p id="between-summary" class="mt-6 text-center text-sm text-[#5C4F3D]"></p>
+		</div>
+	</section>
+
+	<!-- Offset mode -->
+	<section id="offset-panel" class="mx-auto mt-6 hidden max-w-2xl">
+		<div
+			class="grid grid-cols-1 gap-4 rounded-2xl border border-[#E8DFC8] bg-white p-6 shadow-sm sm:grid-cols-[1fr_auto_1fr]"
+		>
+			<div>
+				<label for="offset-date" class="block text-sm font-medium text-[#2B2013]">
+					Date
+				</label>
+				<input
+					id="offset-date"
+					type="date"
+					class="mt-2 w-full rounded-lg border border-[#E8DFC8] bg-white px-3 py-2 text-sm text-[#2B2013] focus:border-[#C9982E] focus:outline-none focus:ring-1 focus:ring-[#C9982E]"
+				/>
+			</div>
+
+			<div>
+				<label for="offset-direction" class="block text-sm font-medium text-[#2B2013]">
+					Direction
+				</label>
+				<select
+					id="offset-direction"
+					class="mt-2 w-full rounded-lg border border-[#E8DFC8] bg-white px-3 py-2 text-sm text-[#2B2013] focus:border-[#C9982E] focus:outline-none focus:ring-1 focus:ring-[#C9982E] sm:w-auto"
+				>
+					<option value="add">+ Add</option>
+					<option value="subtract">&minus; Subtract</option>
+				</select>
+			</div>
+
+			<div>
+				<label for="offset-days" class="block text-sm font-medium text-[#2B2013]">
+					Number of days
+				</label>
+				<input
+					id="offset-days"
+					type="number"
+					min="0"
+					step="1"
+					value="30"
+					class="mt-2 w-full rounded-lg border border-[#E8DFC8] bg-white px-3 py-2 text-sm text-[#2B2013] focus:border-[#C9982E] focus:outline-none focus:ring-1 focus:ring-[#C9982E]"
+				/>
+			</div>
+		</div>
+
+		<div id="offset-error" class="mt-3 hidden text-sm font-medium text-red-600"></div>
+
+		<div
+			id="offset-result-card"
+			class="mt-8 hidden rounded-2xl border border-[#E8DFC8] bg-white p-6 text-center shadow-sm"
+		>
+			<p class="text-xs font-medium tracking-wide text-[#5C4F3D] uppercase">
+				Resulting date
+			</p>
+			<p
+				id="offset-result-date"
+				class="mt-2 text-3xl font-semibold tracking-tight text-[#2B2013]"
+			>
+			</p>
+			<p id="offset-result-weekday" class="mt-1 text-sm text-[#5C4F3D]"></p>
+		</div>
+	</section>
+
+	<section class="mx-auto mt-16 max-w-2xl text-center text-sm text-[#5C4F3D]">
+		<p>
+			Want to know more? Read the
+			<a href={`${base}faq`} class="text-[#C9982E] hover:text-[#B8860B]">FAQ</a>,
+			our
+			<a href={`${base}privacy`} class="text-[#C9982E] hover:text-[#B8860B]">Privacy Policy</a>,
+			or
+			<a href={`${base}about`} class="text-[#C9982E] hover:text-[#B8860B]">learn more about DateSpan</a>.
+		</p>
+	</section>
+
+	<script>
+		// ---------- Security helper ----------
+
+		/** Escape HTML special characters. Standing requirement: any user-controlled
+		 * or computed text that could ever be routed through innerHTML must go
+		 * through this first. All dynamic text below is set via textContent
+		 * (already safe), but values are still passed through escapeHtml() as
+		 * defense-in-depth and as the canonical pattern for this codebase. */
+		const escapeHtml = (value: string): string =>
+			value
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#39;');
+
+		// ---------- Shared helpers ----------
+
+		const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+		/** Parse a yyyy-mm-dd input value as a UTC midnight date to avoid DST/timezone drift. */
+		const parseDateInput = (value: string): Date | null => {
+			if (!value) return null;
+			const parts = value.split('-').map(Number);
+			if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+			const [year, month, day] = parts;
+			return new Date(Date.UTC(year, month - 1, day));
+		};
+
+		const formatLong = (date: Date): string =>
+			escapeHtml(
+				date.toLocaleDateString('en-US', {
+					weekday: undefined,
+					year: 'numeric',
+					month: 'long',
+					day: 'numeric',
+					timeZone: 'UTC',
+				}),
+			);
+
+		const formatWeekday = (date: Date): string =>
+			escapeHtml(date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }));
+
+		const todayInputValue = (): string => {
+			const now = new Date();
+			const y = now.getFullYear();
+			const m = String(now.getMonth() + 1).padStart(2, '0');
+			const d = String(now.getDate()).padStart(2, '0');
+			return `${y}-${m}-${d}`;
+		};
+
+		// ---------- Mode toggle ----------
+
+		const modeBetweenBtn = document.getElementById(
+			'mode-between-btn',
+		) as HTMLButtonElement;
+		const modeOffsetBtn = document.getElementById(
+			'mode-offset-btn',
+		) as HTMLButtonElement;
+		const betweenPanel = document.getElementById('between-panel') as HTMLDivElement;
+		const offsetPanel = document.getElementById('offset-panel') as HTMLDivElement;
+
+		const ACTIVE_CLASSES = ['bg-[#C9982E]', 'text-white'];
+		const INACTIVE_CLASSES = ['text-[#5C4F3D]', 'hover:text-[#C9982E]'];
+
+		const setMode = (mode: 'between' | 'offset') => {
+			const isBetween = mode === 'between';
+
+			betweenPanel.classList.toggle('hidden', !isBetween);
+			offsetPanel.classList.toggle('hidden', isBetween);
+
+			modeBetweenBtn.classList.remove(...ACTIVE_CLASSES, ...INACTIVE_CLASSES);
+			modeOffsetBtn.classList.remove(...ACTIVE_CLASSES, ...INACTIVE_CLASSES);
+
+			modeBetweenBtn.classList.add(...(isBetween ? ACTIVE_CLASSES : INACTIVE_CLASSES));
+			modeOffsetBtn.classList.add(...(!isBetween ? ACTIVE_CLASSES : INACTIVE_CLASSES));
+		};
+
+		modeBetweenBtn.addEventListener('click', () => setMode('between'));
+		modeOffsetBtn.addEventListener('click', () => setMode('offset'));
+
+		// ---------- Between-dates mode ----------
+
+		const startDateInput = document.getElementById('start-date') as HTMLInputElement;
+		const endDateInput = document.getElementById('end-date') as HTMLInputElement;
+		const betweenError = document.getElementById('between-error') as HTMLDivElement;
+		const betweenResults = document.getElementById(
+			'between-results',
+		) as HTMLDivElement;
+		const statDays = document.getElementById('stat-days') as HTMLParagraphElement;
+		const statWeeks = document.getElementById('stat-weeks') as HTMLParagraphElement;
+		const statMonths = document.getElementById('stat-months') as HTMLParagraphElement;
+		const statBusinessDays = document.getElementById(
+			'stat-business-days',
+		) as HTMLParagraphElement;
+		const betweenSummary = document.getElementById(
+			'between-summary',
+		) as HTMLParagraphElement;
+
+		/** Count weekdays (Mon-Fri) strictly between two UTC-midnight dates, inclusive of start, exclusive of end
+		 * — actually we count all days in [start, end) and filter weekends, matching "business days between". */
+		const countBusinessDays = (start: Date, end: Date): number => {
+			const earlier = start < end ? start : end;
+			const later = start < end ? end : start;
+			let count = 0;
+			const cursor = new Date(earlier);
+			while (cursor < later) {
+				const day = cursor.getUTCDay();
+				if (day !== 0 && day !== 6) count++;
+				cursor.setUTCDate(cursor.getUTCDate() + 1);
+			}
+			return count;
+		};
+
+		/** Approximate months between two dates using full calendar month/day arithmetic. */
+		const monthsBetween = (start: Date, end: Date): number => {
+			const earlier = start < end ? start : end;
+			const later = start < end ? end : start;
+
+			let months =
+				(later.getUTCFullYear() - earlier.getUTCFullYear()) * 12 +
+				(later.getUTCMonth() - earlier.getUTCMonth());
+
+			if (later.getUTCDate() < earlier.getUTCDate()) {
+				months -= 1;
+			}
+
+			return Math.max(0, months);
+		};
+
+		const updateBetween = () => {
+			const start = parseDateInput(startDateInput.value);
+			const end = parseDateInput(endDateInput.value);
+
+			betweenError.classList.add('hidden');
+			betweenError.textContent = '';
+
+			if (!start || !end) {
+				betweenResults.classList.add('hidden');
+				return;
+			}
+
+			const totalDays = Math.round(Math.abs(end.getTime() - start.getTime()) / MS_PER_DAY);
+			const weeks = totalDays / 7;
+			const months = monthsBetween(start, end);
+			const businessDays = countBusinessDays(start, end);
+
+			statDays.textContent = totalDays.toLocaleString('en-US');
+			statWeeks.textContent = weeks.toLocaleString('en-US', {
+				maximumFractionDigits: 1,
+			});
+			statMonths.textContent = months.toLocaleString('en-US');
+			statBusinessDays.textContent = businessDays.toLocaleString('en-US');
+
+			const direction = end.getTime() >= start.getTime() ? 'after' : 'before';
+			betweenSummary.textContent =
+				totalDays === 0
+					? 'Both dates are the same day.'
+					: `${formatLong(end)} is ${totalDays.toLocaleString('en-US')} day${
+							totalDays === 1 ? '' : 's'
+						} ${direction} ${formatLong(start)}.`;
+
+			betweenResults.classList.remove('hidden');
+		};
+
+		startDateInput.addEventListener('input', updateBetween);
+		endDateInput.addEventListener('input', updateBetween);
+
+		// ---------- Add/subtract mode ----------
+
+		const offsetDateInput = document.getElementById('offset-date') as HTMLInputElement;
+		const offsetDirectionSelect = document.getElementById(
+			'offset-direction',
+		) as HTMLSelectElement;
+		const offsetDaysInput = document.getElementById('offset-days') as HTMLInputElement;
+		const offsetError = document.getElementById('offset-error') as HTMLDivElement;
+		const offsetResultCard = document.getElementById(
+			'offset-result-card',
+		) as HTMLDivElement;
+		const offsetResultDate = document.getElementById(
+			'offset-result-date',
+		) as HTMLParagraphElement;
+		const offsetResultWeekday = document.getElementById(
+			'offset-result-weekday',
+		) as HTMLParagraphElement;
+
+		const updateOffset = () => {
+			const base = parseDateInput(offsetDateInput.value);
+			const rawDays = Number(offsetDaysInput.value);
+
+			offsetError.classList.add('hidden');
+			offsetError.textContent = '';
+
+			if (!base) {
+				offsetResultCard.classList.add('hidden');
+				return;
+			}
+
+			if (!Number.isFinite(rawDays) || rawDays < 0) {
+				offsetError.textContent = 'Enter a non-negative number of days.';
+				offsetError.classList.remove('hidden');
+				offsetResultCard.classList.add('hidden');
+				return;
+			}
+
+			const signedDays =
+				offsetDirectionSelect.value === 'subtract' ? -rawDays : rawDays;
+
+			const result = new Date(base);
+			result.setUTCDate(result.getUTCDate() + signedDays);
+
+			offsetResultDate.textContent = formatLong(result);
+			offsetResultWeekday.textContent = formatWeekday(result);
+			offsetResultCard.classList.remove('hidden');
+		};
+
+		offsetDateInput.addEventListener('input', updateOffset);
+		offsetDirectionSelect.addEventListener('change', updateOffset);
+		offsetDaysInput.addEventListener('input', updateOffset);
+
+		// ---------- Init ----------
+
+		setMode('between');
+
+		const today = todayInputValue();
+		startDateInput.value = today;
+		offsetDateInput.value = today;
+
+		const in30 = (() => {
+			const d = new Date();
+			d.setDate(d.getDate() + 30);
+			const y = d.getFullYear();
+			const m = String(d.getMonth() + 1).padStart(2, '0');
+			const day = String(d.getDate()).padStart(2, '0');
+			return `${y}-${m}-${day}`;
+		})();
+		endDateInput.value = in30;
+
+		updateBetween();
+		updateOffset();
+	</script>
+</Layout>

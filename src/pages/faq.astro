@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+---
+
+<Layout
+	title="FAQ — DateSpan"
+	description="Frequently asked questions about DateSpan's date calculator: how business days are counted, how months are approximated, and more."
+	canonicalPath="/faq"
+>
+	<h1 class="text-3xl font-semibold text-[#2B2013]">Frequently Asked Questions</h1>
+	<div class="mt-6 space-y-8">
+		<div>
+			<h2 class="text-lg font-semibold text-[#2B2013]">
+				How are business days counted?
+			</h2>
+			<p class="mt-2 text-[#5C4F3D]">
+				DateSpan counts every weekday (Monday through Friday) strictly
+				between your start and end date, excluding weekends. It does
+				not account for public holidays, since those vary by country
+				and region.
+			</p>
+		</div>
+		<div>
+			<h2 class="text-lg font-semibold text-[#2B2013]">
+				How is the "months" figure calculated?
+			</h2>
+			<p class="mt-2 text-[#5C4F3D]">
+				Months are calculated using full calendar month arithmetic:
+				the difference in year and month is taken, then reduced by
+				one if the end date's day-of-month falls before the start
+				date's day-of-month. This gives a whole-number approximation
+				of elapsed months, similar to how age is usually described
+				("2 years and 3 months").
+			</p>
+		</div>
+		<div>
+			<h2 class="text-lg font-semibold text-[#2B2013]">
+				Does DateSpan handle time zones or daylight saving time?
+			</h2>
+			<p class="mt-2 text-[#5C4F3D]">
+				Dates are parsed and calculated at UTC midnight, so results are
+				never affected by your local time zone or daylight saving
+				time shifts. You'll get the same day count no matter where
+				you are.
+			</p>
+		</div>
+		<div>
+			<h2 class="text-lg font-semibold text-[#2B2013]">
+				Is my data uploaded anywhere?
+			</h2>
+			<p class="mt-2 text-[#5C4F3D]">
+				No. Every calculation happens instantly in your browser using
+				plain JavaScript. Nothing is ever sent to a server. See the
+				<a href={`${base}privacy`} class="text-[#C9982E] hover:text-[#B8860B]">Privacy Policy</a>
+				for details.
+			</p>
+		</div>
+		<div>
+			<h2 class="text-lg font-semibold text-[#2B2013]">Is DateSpan free?</h2>
+			<p class="mt-2 text-[#5C4F3D]">
+				Yes, completely free, with no sign-up and no usage limits. The
+				site is supported by on-page advertising.
+			</p>
+		</div>
+	</div>
+</Layout>
